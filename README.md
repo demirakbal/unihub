@@ -4,6 +4,16 @@
 
 You can check where your next lecture is, see what changed in your course, open the right slides and ask a question about them without switching between four tabs.
 
+**[Read the full user guide](USER_GUIDE.md)** or jump straight to [your first study session](USER_GUIDE.md#your-first-study-session).
+
+| What would you like to do? | Step-by-step instructions |
+| --- | --- |
+| Get started | [Install UniHub](USER_GUIDE.md#install-unihub) · [Connect accounts](USER_GUIDE.md#connect-your-accounts) · [Set up the Mac helper](USER_GUIDE.md#configure-the-mac-helper) |
+| Organize your week | [Pin courses](USER_GUIDE.md#find-and-pin-courses) · [Show, hide and complete events](USER_GUIDE.md#calendar) · [Read announcements](USER_GUIDE.md#announcements) |
+| Prepare a course | [Collect files](USER_GUIDE.md#collect-study-materials) · [Read scans and take notes](USER_GUIDE.md#originals-scans-and-notes) · [Build a Brain](USER_GUIDE.md#build-a-brain) · [Check coverage](USER_GUIDE.md#is-the-brain-ready) |
+| Study and revise | [Use the tutor](USER_GUIDE.md#course-tutor) · [Choose models](USER_GUIDE.md#model-and-reasoning-settings) · [Practise for exams](USER_GUIDE.md#topic-map-and-exam-practice) |
+| Manage your library | [Storage and cleanup](USER_GUIDE.md#storage-and-cleanup) · [Troubleshooting](USER_GUIDE.md#troubleshooting) |
+
 ## A day with UniHub
 
 ### Collect course materials from Brightspace
