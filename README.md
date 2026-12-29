@@ -22,6 +22,8 @@ Refresh **Your calendar** to pull in Rooster sessions and Brightspace deadlines 
 
 Connect your university Gmail account to see recent school email alongside your calendar. Expand a message, open the original in Gmail or mark it as read in UniHub. **Show Read** brings earlier messages back into view.
 
+If Gmail needs you to sign in again, click **Reconnect school Gmail** and choose your university account in the new Google tab. Return to UniHub to refresh Announcements. If the browser needs permission first, choose **Allow Gmail access**.
+
 **Example** — A teaching assistant emails a room change just before your practical. You can read the message next to today’s timetable and open the original email if you need to reply.
 
 ### Study with a course tutor through ChatGPT

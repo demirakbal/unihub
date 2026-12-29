@@ -1,66 +1,39 @@
+import {openSchoolMailReader,readGmail,openSignIn} from './school-mail-access.js';
+export {requestSchoolMailAccess} from './school-mail-access.js';
 import './school-mail-store.js';
 export const SCHOOL_MAILBOX='student@example.invalid';
 export const SCHOOL_INBOX=`https://mail.google.com/mail/?authuser=${encodeURIComponent(SCHOOL_MAILBOX)}#inbox`;
 export const MAIL_STORE='uniHubSchoolMailV1';
-export function requestSchoolMailAccess(){
- const origin='https://mail.google.com/*',manifest=chrome.runtime.getManifest();
- if(!(manifest.optional_host_permissions||[]).includes(origin))throw Error('Reload the Uni Hub extension, then close and reopen Uni Hub to enable school mail access.');
- return chrome.permissions.request({origins:[origin]});
-}
-async function openSchoolMailReader(url){
- const hubTab=await chrome.tabs.getCurrent();
- const tab=await chrome.tabs.create({url,active:false,...(hubTab?{windowId:hubTab.windowId,openerTabId:hubTab.id}:{})});
- const keepHubActive=info=>{
-  if(info.tabId===tab.id&&hubTab?.id)chrome.tabs.update(hubTab.id,{active:true}).catch(()=>{});
- };
- chrome.tabs.onActivated.addListener(keepHubActive);
- const close=async()=>{
-  try{
-   await chrome.scripting.executeScript({target:{tabId:tab.id},world:'MAIN',func:()=>{
-    window.onbeforeunload=null;
-    window.addEventListener('beforeunload',event=>{event.stopImmediatePropagation();event.returnValue='';},{capture:true});
-   }}).catch(()=>{});
-   const current=await chrome.tabs.get(tab.id).catch(()=>null);
-   if(current?.active&&hubTab?.id)await chrome.tabs.update(hubTab.id,{active:true}).catch(()=>{});
-   await chrome.tabs.remove(tab.id).catch(()=>{});
-  }finally{chrome.tabs.onActivated.removeListener(keepHubActive);}
- };
- try{
-  await new Promise((resolve,reject)=>{
-   const finish=error=>{clearTimeout(timer);chrome.tabs.onUpdated.removeListener(updated);error?reject(error):resolve();};
-   const updated=(id,change)=>{if(id===tab.id&&change.status==='complete')finish();};
-   const timer=setTimeout(()=>finish(Error('Gmail took too long to open. Try Refresh again.')),30000);
-   chrome.tabs.onUpdated.addListener(updated);
-   chrome.tabs.get(tab.id).then(current=>{if(current.status==='complete')finish();},finish);
-  });
-  return {tab,close};
- }catch(error){await close();throw error;}
-}
+export const reconnectSchoolMail=onReturn=>openSignIn(SCHOOL_INBOX,onReturn);
+// Gmail's /u/0, /u/1, ... assignments can change after signing in again.
+export const schoolMessageUrl=item=>/^[a-f0-9]{1,40}$/.test(item.id)?SCHOOL_INBOX+'/'+item.id:SCHOOL_INBOX;
+
 export async function fetchSchoolMail(){
  const {tab,close}=await openSchoolMailReader(SCHOOL_INBOX);
  try{
-  await chrome.scripting.executeScript({target:{tabId:tab.id},files:['school-mail-dom.js']});
-  const replies=await chrome.scripting.executeScript({target:{tabId:tab.id},func:async mailbox=>{
-   if(location.origin!=='https://mail.google.com')return {error:'Sign in to Gmail with your school account, then press refresh.'};
+  await readGmail(tab.id,{files:['school-mail-dom.js']});
+  const result=await readGmail(tab.id,{func:async mailbox=>{
+   if(location.origin!=='https://mail.google.com')return {needsLogin:true};
    return new Promise(resolve=>{
     const finish=result=>{clearTimeout(timer);observer.disconnect();resolve(result);};
     const inspect=()=>{
      const account=document.querySelector('[aria-label*="Google Account:"]')?.getAttribute('aria-label')||'';
-     if(!account)return;
+     if(!account){
+      if(document.querySelector('a[href*="accounts.google.com/ServiceLogin"],input[type="email"]'))finish({needsLogin:true});
+      return;
+     }
      if(!account.toLowerCase().includes(mailbox.toLowerCase())){
-      finish({error:'Sign in to Gmail with your school account, then press refresh.'});return;
+      finish({needsLogin:true});return;
      }
      const result=globalThis.uniHubSchoolMailSnapshot(mailbox);
      if(!result.loading)finish(result);
     };
     const observer=new MutationObserver(inspect);
-    const timer=setTimeout(()=>finish({error:'Gmail took too long to load. Try Refresh again.'}),30000);
+    const timer=setTimeout(()=>finish(document.querySelector('[aria-label*="Google Account:"]')?{error:'Gmail took too long to load. Try Refresh again.'}:{needsLogin:true}),30000);
     observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['role','aria-label']});
     inspect();
    });
   },args:[SCHOOL_MAILBOX]});
-  const result=replies[0]?.result;
-  if(result?.error)throw Error(result.error);
   if(!result?.match||!Array.isArray(result.items)||result.items.length>200)throw Error('The school inbox could not be read. Saved announcements were kept.');
   return result;
  }finally{await close();}
@@ -104,17 +77,20 @@ async function fetchSchoolMailBody(item){
  if(!/^[a-f0-9]{1,40}$/.test(item.id)||!/^[a-f0-9]{1,40}$/.test(item.messageId))throw Error('This email has an invalid message identifier.');
  let url;try{url=new URL(item.url);}catch{throw Error('This email has an invalid source link.');}
  if(url.origin!=='https://mail.google.com'||!/^\/mail\/u\/\d+\/$/.test(url.pathname)||url.hash!=='#inbox/'+item.id||url.username||url.password)throw Error('This email has an invalid school mail link.');
- const {tab,close}=await openSchoolMailReader(url.href);
+ const {tab,close}=await openSchoolMailReader(schoolMessageUrl(item));
  try{
-  const replies=await chrome.scripting.executeScript({target:{tabId:tab.id},func:async(mailbox,messageId)=>{
-   if(location.origin!=='https://mail.google.com')return {error:'Sign in to Gmail with your school account, then press refresh.'};
+  const result=await readGmail(tab.id,{func:async(mailbox,messageId)=>{
+   if(location.origin!=='https://mail.google.com')return {needsLogin:true};
    return new Promise(resolve=>{
     let observer,timer;
     const finish=result=>{clearTimeout(timer);observer?.disconnect();resolve(result);};
     function inspect(){
      const account=document.querySelector('[aria-label*="Google Account:"]')?.getAttribute('aria-label')||'';
-     if(!account)return;
-     if(!account.toLowerCase().includes(mailbox.toLowerCase())){finish({error:'Sign in to Gmail with your school account, then press refresh.'});return;}
+     if(!account){
+      if(document.querySelector('a[href*="accounts.google.com/ServiceLogin"],input[type="email"]'))finish({needsLogin:true});
+      return;
+     }
+     if(!account.toLowerCase().includes(mailbox.toLowerCase())){finish({needsLogin:true});return;}
      const message=document.querySelector(`[data-legacy-message-id="${messageId}"]`),body=message?.querySelector('.a3s');
      if(!body)return;
      if(/\[Message clipped\]/i.test(message.textContent)){finish({error:'Gmail has clipped this message. Open the original email and choose View entire message.'});return;}
@@ -136,12 +112,11 @@ async function fetchSchoolMailBody(item){
      finish(text?{text}:{error:'This email has no readable text. Open the original email for images or attachments.'});
     }
     observer=new MutationObserver(inspect);observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','data-legacy-message-id']});
-    timer=setTimeout(()=>finish({error:'The complete email could not be loaded. Open the original email or try again.'}),30000);
+    timer=setTimeout(()=>finish(document.querySelector('[aria-label*="Google Account:"]')?{error:'The complete email could not be loaded. Open the original email or try again.'}:{needsLogin:true}),30000);
     inspect();
    });
   },args:[SCHOOL_MAILBOX,item.messageId]});
-  const result=replies[0]?.result;
-  if(!result||result.error)throw Error(result?.error||'The complete email could not be read.');
+  if(!result?.text)throw Error('The complete email could not be read.');
   return result.text;
  }finally{await close();}
 }

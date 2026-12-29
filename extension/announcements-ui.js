@@ -1,9 +1,38 @@
 import {alertDialog} from './confirm-dialog.js';
 import {bindPanelRefresh,bindPanelSettings} from './panel-controls.js';
-import {SCHOOL_INBOX,MAIL_STORE,requestSchoolMailAccess,fetchSchoolMail,mergeSchoolMail,enableAutomaticSchoolMail,fetchFullSchoolMail,pruneSchoolMailBodies} from './school-mail.js';
+import {SCHOOL_INBOX,MAIL_STORE,reconnectSchoolMail,schoolMessageUrl,requestSchoolMailAccess,fetchSchoolMail,mergeSchoolMail,enableAutomaticSchoolMail,fetchFullSchoolMail,pruneSchoolMailBodies} from './school-mail.js';
 const target=document.getElementById('home-announcements'),SHOW_READ='uniHubAnnouncementsShowReadV1';
 const el=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
+const mailRecovery=el('div','','school-mail-recovery');
+mailRecovery.setAttribute('role','status');
+target.before(mailRecovery);
 let revision=0;
+
+function showMailIssue(container,error,retry,onReturn){
+ const hint=el('p',error.message,'panel-hint');
+ const action=el('button',({allow:'Allow Gmail access',reconnect:'Reconnect school Gmail'})[error.mailAction]||'Try again');
+ action.type='button';
+ action.onclick=async()=>{
+  action.disabled=true;
+  try{
+   if(error.mailAction==='reconnect'){
+    hint.textContent='Sign in to your school inbox in the new tab. Return here to refresh announcements.';
+    await reconnectSchoolMail(onReturn);
+   }else{
+    if(error.mailAction==='allow')await requestSchoolMailAccess();
+    await retry();
+   }
+  }catch(e){showMailIssue(container,e,retry,onReturn);}
+  finally{action.disabled=false;}
+ };
+ container.replaceChildren(hint,action);
+}
+
+let reopenMessage;
+function refreshAfterLogin(item){
+ reopenMessage=item&&readKey(item);
+ return announcementsRefresh.run();
+}
 const calendarPanel=document.querySelector('.calendar-panel'),announcementPanel=target.closest('.agenda-panel');
 function matchCalendarHeight(){
  const height=calendarPanel.getBoundingClientRect().height;
@@ -82,7 +111,7 @@ function animateDisclosure(details,summary,body){
  });
  observer.observe(body);disclosureObservers.add(observer);
 }
-async function render(){
+async function render(openKey){
  const token=++revision;
  const [saved,settings]=await Promise.all([load(),chrome.storage.local.get(SHOW_READ)]);if(token!==revision)return;
  const visible=saved.items.filter(item=>settings[SHOW_READ]===true||!saved.read[readKey(item)]);
@@ -100,13 +129,15 @@ async function render(){
   title.append(document.createTextNode(subject));
   summary.append(title);if(item.dateLabel)summary.append(el('small',item.dateLabel));
   const body=el('div','','announcement-body'),fullText=el('div','','announcement-original-text');
-  body.append(fullText,mailLink('Open original email ↗',item.url));
+  body.append(fullText,mailLink('Open original email ↗',schoolMessageUrl(item)));
   let loading=false,hasContent=false;
   async function loadFullMail(){
    if(loading)return;loading=true;
    const loadingTimer=setTimeout(()=>{if(!hasContent&&details.isConnected)fullText.replaceChildren(el('p','Loading complete email…','panel-hint'));},250);
    try{const text=await fetchFullSchoolMail(item);if(!details.isConnected)return;renderMailText(fullText,text,isAnnouncement);hasContent=true;}
-   catch(error){if(!details.isConnected)return;fullText.replaceChildren(el('p',error.message,'panel-hint'));const retry=el('button','Try again');retry.type='button';retry.onclick=loadFullMail;fullText.append(retry);}
+   catch(error){
+    if(details.isConnected)showMailIssue(fullText,error,loadFullMail,()=>refreshAfterLogin(item));
+   }
    finally{clearTimeout(loadingTimer);loading=false;}
   }
   details.addEventListener('toggle',()=>{if(details.open)loadFullMail();});
@@ -116,15 +147,24 @@ async function render(){
   body.append(button);
   article.append(details);target.append(article);
   animateDisclosure(details,summary,body);
+  if(openKey===readKey(item))summary.click();
  }
  matchCalendarHeight();
 }
 const announcementsRefresh=bindPanelRefresh({button:document.getElementById('refresh-announcements'),status:document.getElementById('announcements-refresh-status'),successDuration:10000,refresh:async()=>{
-  if(!await requestSchoolMailAccess())throw Error('School mail access was not granted. Saved announcements were kept.');
-  const result=await fetchSchoolMail();
-  const {newMails}=await mergeSchoolMail(result);
-  await enableAutomaticSchoolMail();
-  await render();return {message:`${newMails} new ${newMails===1?'mail':'mails'}`,hasErrors:false};
+  mailRecovery.replaceChildren();
+  try{
+   const result=await fetchSchoolMail();
+   const {newMails}=await mergeSchoolMail(result);
+   await enableAutomaticSchoolMail();
+   await render(reopenMessage);
+   return {message:newMails===1?'1 new email':newMails+' new emails',hasErrors:false};
+  }catch(error){
+   if(!error.mailAction)throw error;
+   const retry=()=>announcementsRefresh.run();
+   showMailIssue(mailRecovery,error,retry,retry);
+   return {message:'',hasErrors:true};
+  }finally{reopenMessage=undefined;}
 }});
 export async function refreshAnnouncements({force=false}={}){
  if(force)return announcementsRefresh.run();

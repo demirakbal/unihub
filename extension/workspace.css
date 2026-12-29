@@ -651,3 +651,7 @@ dialog.brain-reader{box-sizing:border-box;width:min(760px,96vw);max-height:92dvh
 .tutor-preferences textarea,.brain-overview select{display:block;width:100%;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--theme-bg,Canvas);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;padding:10px}
 .tutor-preferences section,.brain-overview details{border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:10px 0}
 .brain-overview summary{cursor:pointer;font-weight:600}
+.school-mail-recovery:empty{display:none}
+.school-mail-recovery{margin:8px 0 12px;padding:12px;background:var(--theme-raised);border:1px solid var(--theme-border);border-radius:12px}
+.school-mail-recovery .panel-hint,.announcement-original-text .panel-hint{margin:0 0 8px;line-height:1.45}
+.school-mail-recovery button,.announcement-original-text button{font-size:13px;font-weight:600}
