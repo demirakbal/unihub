@@ -1,0 +1,5 @@
+extension/vendor/** linguist-vendored
+*.bcmap binary
+*.traineddata binary
+*.pfb binary
+*.ttf binary

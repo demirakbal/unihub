@@ -1,0 +1,219 @@
+/* Chart series keep the same colour order in both themes. */
+:root{
+ --chart-color-1:#426B52;
+ --chart-color-2:#A25F6B;
+ --chart-color-3:#527B9B;
+ --chart-color-4:#967025;
+ --chart-color-5:#806494;
+ --chart-color-6:#397F77;
+ --chart-background:#ffffff;
+}
+:root[data-theme="dark"]{
+ --chart-color-1:#C4D9CB;
+ --chart-color-2:#C19A98;
+ --chart-color-3:#91AABD;
+ --chart-color-4:#C9B184;
+ --chart-color-5:#ADA0BC;
+ --chart-color-6:#88B5AA;
+ --chart-background:#181a19;
+}
+/* Shared across the dashboard, dialogs, popup and material review. */
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --theme-text:#cdd0ce;
+ --theme-muted:#b2b7b4;
+ --theme-accent:#c4d9cb;
+ --theme-danger:#ff9c90;
+ --theme-border:#393d3b;
+ --theme-focus:#e9b85f;
+ --theme-surface:#212322;
+ --theme-raised:#292c2a;
+ --theme-selected:#333b36;
+ --theme-primary:#354d3e;
+ --theme-shadow:#00000055;
+ --theme-backdrop:#00000088;
+ background:#181a19;
+ color:var(--theme-text);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] body{background:#181a19}
+:root[data-theme="dark"] a:not(.button):not(.primary){color:var(--theme-accent)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{color-scheme:dark}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#a4aaa6;opacity:1}
+:root[data-theme="dark"] #tutor-effort{accent-color:var(--theme-accent)}
+#theme-choice{display:block;width:100%;margin:6px 0 12px}
+#theme-status:empty{display:none}
+:root[data-theme="dark"] .conversation-row:hover,
+:root[data-theme="dark"] .conversation-row[data-active="true"],
+:root[data-theme="dark"] #pinned-course-links a[aria-current="page"],
+:root[data-theme="dark"] nav a:hover,
+:root[data-theme="dark"] .calendar-day[aria-pressed="true"]{background:var(--theme-selected)}
+:root[data-theme="dark"] .card.pinned,
+:root[data-theme="dark"] .course.pinned{border-color:#4e6255}
+/* Keep the same icon-to-card contrast when a course is pinned. */
+:root[data-theme="dark"] .card.pinned .initial{background:#313533}
+
+/* The persistent rectangle supplies the selected day's fill in either theme. */
+:root .calendar-grid-wrap .month-calendar .calendar-day[aria-pressed="true"]{background:transparent}
+
+/* Selected and focused controls use their existing fill, without an outline ring. */
+:focus,:focus-visible{outline:none!important}
+
+/* Uni Hub uses flat surfaces across every page, menu and dialog. */
+*,*::before,*::after,::backdrop{box-shadow:none!important;text-shadow:none!important}
+
+/* Keep manually selected text readable in both themes. */
+::selection{background:#c9dfd1;color:#172b20}
+:root[data-theme="dark"] ::selection{background:#496553;color:#ffffff}
+/* Custom Theme dropdown; native menus elsewhere remain unchanged. */
+#theme-choice.theme-choice-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--theme-border,#d9dfd7);border-radius:10px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit;text-align:left;cursor:pointer;transition:background-color .08s,border-color .08s}
+#theme-choice:hover,#theme-choice[aria-expanded="true"]{background:var(--theme-selected,#e7ede2)}
+#theme-choice svg{flex-shrink:0}
+#theme-choice-menu{box-sizing:border-box;position:fixed;inset:auto;margin:0;max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--theme-border,#d9dfd7);border-radius:12px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit}
+#theme-choice-menu button{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;margin:0;padding:9px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .08s,border-color .08s}
+#theme-choice-menu button:hover,#theme-choice-menu button:focus{background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}
+#theme-choice-menu .theme-choice-check{visibility:hidden;color:var(--theme-accent,#28583e)}
+#theme-choice-menu [aria-selected="true"] .theme-choice-check{visibility:visible}
+@media(prefers-reduced-motion:reduce){#theme-choice,#theme-choice svg,#theme-choice-menu button{transition:none}}
+/* Pointer hover takes precedence over the option that retains keyboard focus. */
+#theme-choice-menu:has(button:hover) button:not(:hover){background:transparent;border-color:transparent}
+/* Shared custom menus, adopted one control at a time. */
+.hub-select-trigger{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:6px 0 0;padding:10px 12px;border:1px solid var(--theme-border,#d9dfd7);border-radius:10px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit;text-align:left;cursor:pointer;transition:background-color .08s,border-color .08s}
+.hub-select-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-select-trigger:hover:not(:disabled),.hub-select-trigger[aria-expanded="true"]{background:var(--theme-selected,#e7ede2)}
+.hub-select-arrow{display:block;flex-shrink:0;font-size:18px;line-height:1}
+.hub-select-menu{box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:5px;border:1px solid var(--theme-border,#d9dfd7);border-radius:12px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit;max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain}
+.hub-select-menu button{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:0;padding:9px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .08s,border-color .08s}
+.hub-select-menu button>span:first-child{overflow-wrap:anywhere}
+.hub-select-menu button:hover:not(:disabled),.hub-select-menu button:focus{background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}
+.hub-select-menu:has(button:hover:not(:disabled)) button:not(:hover){background:transparent;border-color:transparent}
+.hub-select-menu .hub-select-tick{visibility:hidden;flex-shrink:0;color:var(--theme-accent,#28583e)}
+.hub-select-menu [aria-selected="true"] .hub-select-tick{visibility:visible}
+.hub-select-menu button:disabled,.hub-select-trigger:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){.hub-select-trigger,.hub-select-arrow,.hub-select-menu button{transition:none}}
+
+.hub-select-arrow{display:flex;align-items:center;justify-content:center;width:14px;height:14px;font-size:inherit;line-height:1}
+.hub-select-arrow svg{display:block;width:14px;height:14px}
+.hub-date-icon,.hub-date-icon svg{display:block;flex-shrink:0}
+.hub-date-picker{box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:12px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;border:1px solid var(--theme-border,#d9dfd7);border-radius:14px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit}
+.hub-date-picker button{margin:0;padding:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background-color .08s,border-color .08s}
+.hub-date-picker button:hover,.hub-date-picker button:focus{background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}
+.hub-date-heading{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.hub-date-heading .hub-date-month-title{margin-right:auto;font-weight:600;text-align:left}
+.hub-date-heading>button:not(.hub-date-month-title){width:32px;font-size:22px;line-height:1}
+.hub-date-weekdays,.hub-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.hub-date-weekdays{margin-bottom:6px;font-size:12px;color:var(--theme-muted,#687469)}
+.hub-date-picker .hub-date-day{aspect-ratio:1;padding:0;font-size:14px}
+.hub-date-day[data-outside="true"]{color:var(--theme-muted,#687469)}
+.hub-date-picker .hub-date-day[aria-pressed="true"]{background:var(--theme-primary,#354d3e);color:#fff}
+.hub-date-day[aria-current="date"]{text-decoration:underline;text-underline-offset:4px}
+.hub-date-footer{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--theme-border,#d9dfd7)}
+.hub-date-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(prefers-reduced-motion:reduce){.hub-date-picker button{transition:none}}
+.calendar-type-row .hub-select-trigger{margin:0;padding:9px 10px;font-size:13px;min-width:0}
+.calendar-color-menu{min-width:0;font-size:13px;border-radius:10px}
+.calendar-type-row .hub-select-trigger{align-self:stretch;height:100%}
+.calendar-type-row{grid-template-columns:minmax(0,1fr) 110px 30px}
+.calendar-type-row .calendar-type-delete{display:flex;align-items:center;justify-content:center;width:30px;height:32px;margin:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--theme-muted,#687469);cursor:pointer;transition:background-color .08s,border-color .08s,color .08s}
+.calendar-type-row .calendar-type-delete:hover:not(:disabled){background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7);color:var(--theme-danger,#a13232)}
+.calendar-type-row .calendar-type-delete:disabled{cursor:default;opacity:.35}
+@media(max-width:550px){.calendar-type-row{grid-template-columns:minmax(0,1fr) 95px 28px;gap:6px}.calendar-type-row .calendar-type-delete{width:28px}}
+
+/* Interactive tutor charts: local SVG data marks and PNG export. */
+.tutor-chart{margin:20px 0 12px;min-width:0;color:inherit}
+.tutor-chart-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tutor-chart-header h3{margin:0;font-size:1.08em;color:inherit}
+.tutor-chart-header p{margin:4px 0 0;opacity:.7;font-size:.9em}
+.tutor-chart-header>button{flex:none;padding:6px 10px;border:1px solid var(--theme-border);border-radius:10px;background:transparent;color:inherit;font-size:12px;cursor:pointer;transition:background .15s}
+.tutor-chart-header>button:hover{background:var(--theme-raised)}
+.tutor-chart-header>button:disabled{cursor:default;opacity:.5}
+.tutor-chart-plot{position:relative;margin-top:12px;overflow-x:auto}
+.tutor-chart-plot>svg{display:block;width:100%;height:auto;min-width:480px}
+.tutor-chart-mark{cursor:crosshair;transition:opacity .12s}
+.tutor-chart-mark:hover,.tutor-chart-mark:focus{opacity:.72;outline:none}
+.tutor-chart-tooltip{position:absolute;pointer-events:none;z-index:2;max-width:min(300px,90%);padding:7px 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-raised);color:inherit;font-size:12px;white-space:pre-wrap}
+.tutor-chart-tooltip[hidden]{display:none}
+.tutor-chart-data{margin-top:6px;font-size:inherit;overflow:auto}
+.tutor-chart-data summary{cursor:pointer;opacity:.7}
+.tutor-chart-data table{font-size:12px;width:100%;border-collapse:collapse;margin-top:8px;text-align:left}
+.tutor-chart-data th,.tutor-chart-data td{padding:6px 10px;border-bottom:1px solid var(--theme-border)}
+.tutor-chart-status{font-size:13px}
+
+/* The whole model/effort heading opens the shared custom model menu. */
+.tutor-model-panel .model-panel-heading #tutor-model[hidden]{display:none!important}
+.tutor-model-panel .model-panel-heading>.hub-select-trigger{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.tutor-model-panel .model-panel-heading:has(>.hub-select-trigger:hover:not(:disabled)),
+.tutor-model-panel .model-panel-heading:has(>.hub-select-trigger:focus-visible){background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}
+.tutor-model-menu{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:10px;color:var(--theme-text,#252b29);text-align:left;white-space:nowrap}
+.tutor-model-menu button{font:inherit}
+
+/* Calendar time fields use a themed 24-hour picker, with direct text entry. */
+.hub-time-field{position:relative;display:block;margin-top:6px}
+.hub-time-field input{width:100%;margin:0!important;padding-right:40px!important;font-variant-numeric:tabular-nums}
+.hub-time-field .hub-time-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--theme-muted,#626b65);cursor:pointer}
+.hub-time-toggle:hover{background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}
+.hub-time-picker{position:fixed;inset:auto;margin:0;box-sizing:border-box;padding:10px;border:1px solid var(--theme-border,#d9dfd7);border-radius:10px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-height:calc(100dvh - 16px);overflow:auto}
+.hub-time-title{margin:2px 4px 10px;font-weight:600}.hub-time-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hub-time-column{min-width:0}.hub-time-column-label{display:block;text-align:center;margin-bottom:6px;color:var(--theme-muted,#626b65);font-size:12px}
+.hub-time-options{max-height:180px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.hub-time-picker button{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;border-radius:8px;background:transparent;padding:7px 10px;margin:0;transition:background-color .08s,border-color .08s}
+.hub-time-options button{display:block;width:100%;text-align:center;font-variant-numeric:tabular-nums}.hub-time-options button[aria-pressed="true"]{color:var(--theme-accent,#354d3e);font-weight:650}.hub-time-options button[aria-pressed="true"]::after{content:' ✓'}
+.hub-time-picker button:hover,.hub-time-picker button:focus-visible{background:var(--theme-selected,#e7ede2);border-color:var(--theme-border,#d9dfd7)}.hub-time-options:has(button:hover) button:not(:hover){background:transparent;border-color:transparent}
+.hub-time-footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;border-top:1px solid var(--theme-border,#d9dfd7);padding-top:8px}
+
+/* Use the custom conversation picker only where the sidebar list is hidden. */
+.chat-picker #tutor-conversations[hidden]{display:none!important}
+.chat-picker>.hub-select-trigger{display:none}
+.tutor-conversation-menu{border-radius:10px;font-size:13px}
+@media(max-width:900px){
+ .chat-picker{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ .chat-picker>.hub-select-trigger{display:flex;width:100%;min-width:0;margin:0;font-size:13px;font-weight:400}
+}
+
+/* Course browser: replace the native course chooser with the shared menu. */
+.picker #material-course[hidden]{display:none!important}
+.picker>.hub-select-trigger{width:100%;margin:8px 0 16px;border-radius:10px}
+.material-course-menu{border-radius:10px}
+.material-course-menu button{margin:0}
+
+/* Material type filter shares the course chooser's custom menu. */
+.review-tools #material-filter[hidden]{display:none!important}
+.review-tools .hub-select-trigger{width:100%;margin:6px 0 0;border-radius:10px}
+.material-type-menu{border-radius:10px}
+
+/* Extension popup passage classification. */
+.collection #source-kind[hidden]{display:none!important}
+.collection>.hub-select-trigger{width:100%;margin:6px 0 12px;border-radius:10px;font-size:12px}
+.source-kind-menu{border-radius:10px;font-size:12px;color:var(--theme-text,#252b29)}
+.collection .source-kind-menu button{margin:0}
+
+/* Destructive confirmation follows the rename dialog's theme and spacing. */
+.hub-confirm-dialog .rename-chat-hint{overflow-wrap:anywhere}
+.hub-confirm-dialog .rename-chat-actions .hub-confirm-delete{background:var(--theme-danger,#a13232);color:var(--theme-surface,#fff);border-color:transparent}
+.hub-confirm-dialog .rename-chat-actions .hub-confirm-delete:hover{background:var(--theme-danger,#a13232);filter:brightness(.88)}
+
+.tutor-chart-header>.tutor-chart-menu-trigger{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;font-size:30px;line-height:1;transition:background .15s,border-color .15s}
+.tutor-chart-header>.tutor-chart-menu-trigger:hover{border-color:var(--theme-border,#d9dfd7);background:var(--theme-raised,#edf1e8)}
+.tutor-chart-menu{position:fixed;inset:auto;margin:0;padding:5px;max-width:calc(100vw - 16px);border:1px solid var(--theme-border,#d9dfd7);border-radius:10px;background:var(--theme-surface,#fff);color:var(--theme-text,#252b29);font:inherit}
+.tutor-chart-menu button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tutor-chart-menu button:hover{background:var(--theme-selected,#e7ede2);filter:brightness(1.15)}
+.tutor-chart-menu:has(button:hover) button:not(:hover){background:transparent;border-color:transparent}
+.tutor-chart-menu svg{flex-shrink:0}
+
+.tutor-table-actions{align-items:center;justify-content:flex-end;gap:8px}
+.tutor-table-status{font-size:13px;margin-right:auto}
+.tutor-table{margin:12px 0 20px}
+#tutor-answer .tutor-table>.tutor-table-scroll{margin-top:0}
+
+#tutor-answer .tutor-chart-menu-trigger:not(:hover){border-color:transparent;background:transparent}
+#tutor-answer .tutor-chart-menu button{font-size:16px;padding:10px 12px}
+#tutor-answer .tutor-chart-menu svg{width:20px;height:20px}
+
+#tutor-answer .tutor-chart-header>.tutor-chart-menu-trigger{font-size:36px;line-height:1}
+
+#tutor-answer .tutor-chart-menu button{border-color:transparent;transition:background-color .1s,filter .1s}
+#tutor-answer .tutor-chart-menu button:not(:hover){background:transparent;filter:none}
+#tutor-answer .tutor-chart-menu-trigger>svg{display:block;flex-shrink:0;width:20px;height:20px}
+
+#tutor-answer .tutor-chart-menu{border-radius:24px;padding-block:1.5px;overflow:hidden;overscroll-behavior:none}
+
+:root[data-theme="dark"] #home-link:hover{background:color-mix(in srgb,var(--theme-surface,#212322) 92%,white 8%)}

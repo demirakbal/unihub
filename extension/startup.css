@@ -1,0 +1,16 @@
+/* Hide the unfinished interface while preserving layout measurements. */
+html[data-startup="loading"],html[data-startup="error"]{background:#f6f7f2}
+html[data-theme="dark"][data-startup]{background:#181a19}
+html[data-startup="loading"] body,html[data-startup="error"] body{overflow:hidden}
+html[data-startup="loading"] body>:not(#startup-screen),
+html[data-startup="loading"] body>:not(#startup-screen) *,
+html[data-startup="error"] body>:not(#startup-screen),
+html[data-startup="error"] body>:not(#startup-screen) *{visibility:hidden!important;pointer-events:none!important}
+html[data-startup] dialog::backdrop{background:transparent!important}
+#startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:16px;margin:0;padding:24px;background:#f6f7f2;color:var(--theme-accent,#244f40);text-align:center}
+:root[data-theme="dark"] #startup-screen{background:#181a19}
+#startup-spinner{width:32px;height:32px;border:3px solid var(--theme-border,#dbe2d3);border-top-color:var(--theme-accent,#244f40);border-radius:50%;animation:startup-spin .85s linear infinite}
+#startup-screen [hidden]{display:none!important}
+#startup-error{max-width:32em;margin:0;color:inherit}
+@keyframes startup-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#startup-spinner{animation:none}}

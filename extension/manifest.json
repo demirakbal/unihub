@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Uni Hub \u2014 Your courses",
+  "version": "0.17.0",
+  "description": "Manually choose and retain Brightspace course text and materials, privately on this device.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Uni Hub"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://127.0.0.1:11435 https://brightspace.rug.nl https://rooster.rug.nl; worker-src 'self'"
+  },
+  "background": {
+    "service_worker": "tutor-lifecycle.js"
+  },
+  "optional_host_permissions": [
+    "https://brightspace.rug.nl/*",
+    "https://rooster.rug.nl/*",
+    "https://mail.google.com/*"
+  ]
+}

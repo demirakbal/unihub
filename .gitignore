@@ -1,0 +1,21 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+.local-tutor/
+.unihub-development/
+.unihub-source-history/
+.wrangler/
+backups/
+reports/
+study-brain/
+Uni Hub Brains/
+brain-request-jobs/
+credentials.json
+registration.json
+*.log
+*.sqlite*
+*.pem
+*.key

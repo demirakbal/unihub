@@ -1,0 +1,9 @@
+// Fixed local completion page: never interpolate OAuth parameters or account details.
+export function authPage({theme='light',success=false,pending=false,nonce}){
+ const dark=theme==='dark';
+ const title=success?'You’re connected':pending?'Connecting to ChatGPT…':'Sign-in wasn’t completed';
+ const message=success?'Your ChatGPT account is connected to Uni Hub. This tab will close automatically.':pending?'Please wait while Uni Hub confirms your connection.':'Return to Uni Hub and choose Sign in to try again.';
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uni Hub · ${title}</title><style nonce="${nonce}">
+ :root{color-scheme:${dark?'dark':'light'};font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:${dark?'#cdd0ce':'#252b29'};background:${dark?'#181a19':'#f7f8f6'}}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,460px);padding:32px;border:1px solid ${dark?'#393d3b':'#d9dfd7'};border-radius:20px;background:${dark?'#212322':'#ffffff'}}.brand{font-weight:650;font-size:14px;color:${dark?'#c4d9cb':'#354d3e'};display:flex;align-items:center;gap:10px}.mark{border:1px solid ${dark?'#393d3b':'#d9dfd7'};border-radius:10px;padding:5px 9px}h1{font-size:26px;line-height:1.2;letter-spacing:-.6px;margin:26px 0 12px}p{margin:0;color:${dark?'#b2b7b4':'#626b65'}}small{display:block;margin-top:22px;color:${dark?'#b2b7b4':'#626b65'};font-size:12px}
+ </style></head><body><main><div class="brand"><span class="mark">UH</span>Uni Hub</div><h1>${title}</h1><p role="status">${message}</p>${success?'<small>You can close this tab if it stays open.</small>':''}</main>${success?`<script nonce="${nonce}">setTimeout(()=>window.close(),1200);</script>`:''}</body></html>`;
+}

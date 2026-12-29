@@ -1,0 +1,4 @@
+Locally bundled dependencies (no CDN or remote scripts):
+PDF.js / pdfjs-dist 5.6.205 — Mozilla contributors — Apache-2.0; see pdfjs/LICENSE.
+JSZip 3.10.1 — Stuart Knightley and contributors — MIT (chosen); see jszip/LICENSE.markdown.
+Copied from the existing Codex workspace dependency runtime. Original library files are unmodified.

@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {compareQualityRuns} from '../scripts/compare-brain-quality.mjs';
+const base={datasetHash:'same-original-grounded-cases',model:'unchanged-model',effort:'medium',scope:'build-and-evaluation',totalTokens:1000,cases:[{id:'direction',reviewed:true,correct:true,citationsCorrect:true,complete:true,unsupportedClaims:0}]};
+test('fewer tokens cannot outweigh a factual or coverage regression',()=>{const result=compareQualityRuns(base,{...base,totalTokens:500,cases:[{...base.cases[0],complete:false}]});assert.equal(result.acceptable,false);assert.equal(result.regressions.length,1);});
+test('unreviewed and mismatched tasks cannot establish quality parity',()=>{assert.throws(()=>compareQualityRuns(base,{...base,datasetHash:'different'}));assert.throws(()=>compareQualityRuns(base,{...base,cases:[{...base.cases[0],reviewed:false}]}));});
+test('equal reviewed quality and fewer total tokens is a measured candidate improvement only',()=>{const result=compareQualityRuns(base,{...base,totalTokens:700});assert.equal(result.acceptable,true);assert.equal(result.tokenReduction,300);assert.equal(result.tokenReductionPercent,30);assert.match(result.notice,/tested cases/);});
